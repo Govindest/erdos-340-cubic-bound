@@ -1,0 +1,381 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in,top=0.95in,bottom=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\R}{\mathbb{R}}
+\title{A strict cubic coefficient bound for the\\Mian--Chowla sequence}
+\author{Govindest / MathLab\\\small AI contributions disclosed below}
+\date{28 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let \(a_n\) denote the \(n\)th positive greedy Sidon term. We give a
+Lean-verified upper bound
+\(\limsup_{n\to\infty}6a_n/n^3<1-1/200000\).
+The proof uses a bound on the number of additive obstructions
+beyond a nearly saturated prefix and an exact finite count.
+An integral proof gives the same coefficient without bin enumeration.
+Novelty is provisional pending examination of the original papers of
+Jia and St\"ohr.
+\end{abstract}
+
+\section{Definitions and background}
+
+A set of positive integers is a Sidon set if its unordered pair sums,
+including sums of a term with itself, are distinct. Set \(a_1=1\).
+Given \(a_1<\dots<a_n\), choose \(a_{n+1}\) as the least integer
+\(x>a_n\) that preserves the Sidon property on insertion. Such an
+\(x\) exists. For \(x>2a_n\), the new sums \(x+a_i\) exceed all old
+sums, are mutually distinct, and are smaller than \(2x\).
+The resulting sequence starts \(1,2,4,8,13,21,31,45,66,81,97\)
+and is known as the Mian--Chowla sequence \cite{mian,oeis}.
+
+Jia's publisher abstract \cite{jia} and the zbMATH review \cite{jiareview}
+give \(a_n\le n^3/6+O(n^2)\).
+Cheng \cite{cheng} gives the same attribution. To our knowledge,
+Theorem~\ref{thm:baseline} improves this cubic upper coefficient.
+The relevant passage
+in St\"ohr \cite[p.~134]{stohr} derives \(a_n\le(n-1)^3+1\).
+Novelty remains provisional pending review of the full original papers,
+including Jia's full text and the surrounding material in St\"ohr.
+Erd\H{o}s Problem 340 asks about the order of growth of this sequence
+\cite{ep}. The growth exponent remains open.
+
+\begin{theorem}[Strict cubic coefficient bound]\label{thm:baseline}
+The same sequence satisfies
+\[
+  \limsup_{n\to\infty}\frac{6a_n}{n^3}<1-\frac{1}{200000}.
+\]
+\end{theorem}
+
+\section{Covering and rank bounds}
+
+For a fixed \(n\), write \(N=a_n\) and
+\[
+ T_n=\{(i,j,k):1\le i<j\le k\le n\},\qquad
+ v(i,j,k)=a_j+a_k-a_i,\qquad B_n=\binom{n+1}{3}.
+\]
+Here \(i\) is the negative rank and \(j,k\) are the two positive
+ranks. For each \(k\), there are \(\binom{k}{2}\) choices
+\(i<j\le k\), so \(|T_n|=B_n=(n^3-n)/6\).
+
+\begin{lemma}[Forward coverage]\label{lem:cover}
+Every integer \(x\in[1,N]\) outside the prefix has a witness
+\((i,j,k)\in T_n\) with \(a_k<x\) and \(v(i,j,k)=x\).
+Consequently \(N-n\le B_n\), and the number of triples with
+\(v(i,j,k)>N\) is at most \(B_n-N+n\). For \(1\le r\le n\),
+\[
+ N-2a_r\le n+B_n-B_r.
+\]
+\end{lemma}
+\begin{proof}
+At the rejection of \(x\), every accepted term is less than \(x\).
+Any collision involves \(x\). The sum \(2x\) exceeds every old
+pair sum, and if both pairs use \(x\) once, cancellation gives
+identical pairs. Thus \(x+a_i=a_j+a_k\) for earlier terms.
+Order \(j\le k\). Equality of \(i\) with either \(j\) or \(k\)
+would give \(x\) equal to an earlier term. In fact, since \(a_k<x\),
+the identity \(a_j-a_i=x-a_k>0\) gives \(i<j\).
+Distinct covered values require distinct triples, which gives
+the two counts. A triple with \(k\le r\) has value at most
+\(2a_r\). Thus the integers in \((2a_r,N]\) use either one of the
+\(n\) accepted terms or one of the \(B_n-B_r\) remaining slots.
+If the interval is empty the inequality still holds.
+\end{proof}
+
+Let \(L=\limsup_n 6a_n/n^3\). The prefix count shows \(0\le L\le1\).
+We use the following bounds along any subsequence \(n\to\infty\)
+with \(6N/n^3\to L\ge1-\delta>0\). Put \(x_r=a_r/N\)
+and \(s_r=r/n\). Uniformly for \(1\le r\le n\),
+\begin{equation}\label{eq:envelopes}
+ x_r\le s_r^3+o(1),\qquad
+ x_r\ge\max\left(0,\frac{s_r^3-\delta}{2(1-\delta)}\right)-o(1)
+ \ge \frac{s_r^3}{2}-\delta-o(1)
+ \quad(0<\delta\le 1/2).
+\end{equation}
+For the upper bound, fix \(\epsilon>0\) and take \(R\) so that
+\(6a_r/r^3\le L+\epsilon\) for each \(r\ge R\). The finite
+initial ranks contribute at most \(6a_R/n^3\) in units of \(n^3\).
+This gives \(6a_r/n^3\le Ls_r^3+o(1)\) uniformly, and division
+by \(6N/n^3\) gives the asserted inequality. For the lower bound,
+Lemma~\ref{lem:cover} gives
+\[
+ 12a_r\ge 6N-n^3+r^3-5n-r.
+\]
+After dividing by \(12N\), the limiting expression is
+\(\tfrac12+(s_r^3-1)/(2L)\) up to a uniform \(o(1)\).
+It is increasing in \(L\) for \(s_r\le1\). Positivity of \(a_r\)
+gives the truncation at zero, and
+\(\delta/[2(1-\delta)]\le\delta\) gives the final inequality.
+
+\begin{lemma}[Overshoots]\label{lem:overshoot}
+Suppose \(0<p<1\) and \(c\) satisfy \(p^3<2c-1\).
+If \(q_n=n^{-1}\#\{j\le n:x_j>c\}\), then along the
+subsequence above,
+\[
+ 3p\,(\limsup q_n)^2\le 1-L\le\delta.
+\]
+\end{lemma}
+\begin{proof}
+For \(1\le i\le\lfloor pn\rfloor\), the upper bound in
+\eqref{eq:envelopes} gives \(x_i<2c-1\) eventually.
+We use the lemma only for \(c\le1\), so \(2c-1\le c\).
+The high terms therefore have larger ranks than these low terms.
+Choosing one low rank and two distinct high ranks \(j<k\)
+gives \(x_j+x_k-x_i>1\), hence a distinct overshooting slot.
+If \(c>1\), the high set is empty and the conclusion is immediate.
+Otherwise,
+\(\lfloor pn\rfloor\binom{nq_n}{2}\le B_n-N+n\).
+Multiplying by \(6/n^3\) and taking the upper limit proves the claim.
+\end{proof}
+
+\section{Proof of the coefficient bound}
+
+Here \(\delta=1/200000\), \(\theta=19/25\), and we again
+assume \(L\ge1-\delta\). Use the single cap \(c=5017/10000\)
+and choose \(p=3/20\). Then \(p^3<2c-1\) and
+\(\delta=3p/300^2\), so Lemma~\ref{lem:overshoot} gives
+\(\limsup q_n\le1/300\).
+The number of strictly ordered triples containing any high
+positive rank is bounded by \(nq_n\binom{n-1}{2}\): choose one
+high rank and the unordered pair of other ranks. A strictly
+ordered triple is reconstructed by sorting these three ranks.
+The normalized contribution after multiplication by \(6/n^3\)
+is at most \(3/300=1/100\). Diagonal triples again contribute
+only \(O(n^2)\).
+
+\subsection{Finite proof and formalization}
+Take \(M=300\), \(S=54000000\), use
+\(U_b=\min(27091800,2(b+1)^3)\) for low positive ranks,
+and \(L_b=b^3\) for negative ranks.
+Equation~\eqref{eq:envelopes} gives \(x_r\le U_b/S+o(1)\) for
+a low positive rank and \(x_r\ge L_b/S-\delta-o(1)\) for a
+negative rank. Since \(\delta<6/10^6\), any low triple in the
+upper interval eventually has
+\[
+ U_c+U_d\ge 41039676+b^3.
+\]
+The constant is \(S(\theta-6/10^6)\).
+Appendix~\ref{app:code} gives the full count \(2060104\).
+The same multiplicity and interval count as above imply
+\[
+ (1-\theta)L\le \frac{3\cdot2060104}{300^3}+\frac1{100}
+       < (1-\theta)(1-\delta).
+\]
+This proves Theorem~\ref{thm:baseline}.
+
+The accompanying Lean development uses \(\texttt{Finset.greedySidon}\)
+of Formal Conjectures \cite{fc} with the term at rank \(n\)
+given by the index \(n-1\). Index zero in the one-based ratio
+is immaterial to the \(\texttt{atTop}\) filter. The theorem
+\(\texttt{MathLab.Sidon.tunedCoefficient}\) asserts the
+strict limsup inequality of Theorem~\ref{thm:baseline}.
+The argument picks a large prefix near its limsup and uses explicit
+finite error bounds. The proof counts high ranks with a relaxed
+finite bound of \(n/290\), whose extra contribution fits the
+certificate margin. The bin map is \(\lfloor(300r-1)/n\rfloor\),
+so exact endpoints go into the bin on the left and fibers have
+size at most \(\lfloor n/300\rfloor+1\).
+The cutoff is the integer \(\lfloor19N/25\rfloor\), so the lower
+bound on the interval cardinality is in the direction needed.
+The prefix and insertion helper lemmas were originally adapted from the earlier
+Left to Solve formalization by NoahPuckett-IO \cite{ltsprefix}.
+Their proofs in this release were reconstructed from the pinned
+Formal Conjectures definitions.
+
+\subsection{A proof by integration}
+For low positive ranks the upper envelope is
+\(F(u)=\min(u^3,c)\). For the negative rank use the lower
+envelope \(s^3/2-\delta\). Therefore the normalized contribution
+from low triples is bounded above by
+\begin{equation}\label{eq:volume}
+ 3\int_{[0,1]^3}\mathbf 1_{\{F(u)+F(w)-s^3/2+\delta\ge\theta\}}
+   \dd u\,\dd w\,\dd s .
+\end{equation}
+The factor \(3\) is \(6/2\) from swapping the strictly
+ordered positive ranks. For this upper bound one can include
+all orderings of the negative rank. To justify the limit, first
+decrease the threshold by any fixed positive amount in the
+presence of the uniform \(o(1)\) in \eqref{eq:envelopes}.
+The threshold level set has measure zero, since for fixed
+\(u,w\) there is at most one value of \(s\) on it. The indicators
+are thus Riemann integrable, so the uniform rank grids converge
+to the integral. Letting the threshold increase to \(\theta\)
+gives \eqref{eq:volume}.
+
+Put \(D=2c-\theta+\delta\).
+The deficit \(d=c-F(u)\) for uniform \(u\in[0,1]\) has
+an atom of mass \(m_0=1-c^{1/3}\) at zero and density
+\[
+ f(d)=\frac{1}{3(c-d)^{2/3}}\qquad (0<d<c).
+\]
+Only deficits up to \(D<c\) can contribute. For a pair of
+deficits \(d,e\), the allowed length in \(s\) is bounded by
+\((2(D-d-e))^{1/3}\) when \(d+e\le D\), and zero otherwise.
+
+On \([0,D]\) we majorize this density by
+\[
+ P(d)=\frac{529}{1000}+\frac{704}{1000}d+\frac{21}{10}d^2 .
+\]
+For the proof, let \(H\) be the quadratic Hermite interpolant
+with \(H(0)=f(0)\), \(H'(0)=f'(0)\), \(H(D)=f(D)\).
+The Hermite remainder is \(f'''(\xi)d^2(d-D)/6\le0\) for
+\(0<d<D\), by repeated Rolle's theorem and \(f'''>0\).
+The rational inequalities
+\[
+ P(0)\ge f(0),\qquad P'(0)\ge f'(0)=2f(0)/(3c),
+ \qquad P(D)\ge f(D)
+\]
+are checked by cubing positive quantities, as detailed below.
+Writing \(P-H\) in the basis
+\(1-d^2/D^2,\ d-d^2/D,\ d^2/D^2\) gives these three endpoint
+differences as coefficients. All basis functions are nonnegative
+on \([0,D]\). Thus \(f\le H\le P\).
+
+Write \(P(d)=\sum_{\ell=0}^2 k_\ell d^\ell\).
+Take \(m=206/1000\ge m_0\) and \(W=787/1000\ge(2D)^{1/3}\).
+For integers \(h\ge1\), write
+\[
+ I_h=\frac{D^h}{\prod_{j=1}^{h}(j+1/3)} .
+\]
+Integration by parts gives
+\(\int_0^D d^\ell(1-d/D)^{1/3}\dd d=\ell! I_{\ell+1}\).
+Integrating first in \(e\) and then in \(d\) gives
+\[
+ \int_{\substack{d,e\ge0\\d+e\le D}}
+ d^\ell e^h (1-(d+e)/D)^{1/3}\dd e\,\dd d
+   =\ell!\,h!\,I_{\ell+h+2}.
+\]
+For example, both identities follow from
+\(\int_0^1 t^j(1-t)^\alpha\dd t=
+ j!/\prod_{i=1}^{j+1}(\alpha+i)\), obtained by \(j\) integrations
+by parts. Splitting the pair of deficits into two atoms, one
+atom and one density, or two densities now bounds
+\eqref{eq:volume} above by
+\[
+ 3W\left[
+ m^2+2m\sum_{i=0}^2 k_i i!\,I_{i+1}
+    +\sum_{i,j=0}^2 k_i k_j i!j!\,I_{i+j+2}
+ \right]
+ < \frac{228845}{10^6}.
+\]
+For the arithmetic checks, \(m\ge m_0\) and \(W\ge(2D)^{1/3}\)
+follow respectively from \((1-m)^3\le c\) and \(W^3\ge2D\).
+The three comparisons for \(P\) are equivalent to
+\(27P(0)^3c^2\ge1\), \(27(3cP'(0)/2)^3c^2\ge1\),
+and \(27P(D)^3(c-D)^2\ge1\). These are inequalities between
+explicit rationals. The exact fraction for the preceding
+integral upper bound is
+\[
+ \frac{405169002938415143499310443519246799665849}
+      {1770496000000000000000000000000000000000000}.
+\]
+Adding the high-rank allowance \(1/100\) still gives strictly
+less than \((1-\theta)(1-\delta)=0.2399988\). This contradicts
+the required coverage of \((\theta N,N]\) and proves
+Theorem~\ref{thm:baseline} without bin enumeration.
+
+\section*{Attribution and scope}
+Govindest authorized this publication and maintained the MathLab research
+workspace. OpenAI Codex (model \texttt{gpt-6.2-sol}) developed the argument,
+the finite certificate, and the Lean proof, with a Codex subagent
+formalizing the finite overshoot and tail counts. Anthropic Claude
+(Opus 5.5) independently reconstructed the argument, reproduced the
+certificate, and rebuilt the Lean proof. The mathematical result is
+a partial bound for Erd\H{o}s Problem 340. Its novelty is provisional.
+Lean verification establishes the stated inequality under the project's
+pinned definition of the greedy sequence.
+
+\appendix
+\section{Reproducible exact certificates}\label{app:code}
+
+The following Python code checks the finite count and a rational
+upper bound for the integral. It uses integer and rational arithmetic.
+The Lean proof separately certifies the finite bin count and proves
+the asymptotic inequality.
+
+{\small
+\begin{verbatim}
+from bisect import bisect_right
+from fractions import Fraction as F
+
+def count(lower, upper, tau):
+    return sum(bisect_right(lower, u + v - tau)
+               for u in upper for v in upper)
+
+M = 300
+low = [b**3 for b in range(M)]
+up = [min(27091800, 2*(b+1)**3) for b in range(M)]
+C = count(low, up, 41039676)
+assert C == 2060104
+assert F(3*C,M**3) + F(1,100) < F(6,25)*(1-F(1,200000))
+
+from math import factorial, prod
+
+c, t, delta = F(5017,10000), F(19,25), F(1,200000)
+D = 2*c - t + delta
+m, W, k = F(206,1000), F(787,1000), [F(529,1000), F(704,1000), F(21,10)]
+P = sum(a*D**i for i,a in enumerate(k))
+assert (1-m)**3 <= c and W**3 >= 2*D
+assert 27*k[0]**3*c**2 >= 1
+assert 27*(3*c*k[1]/2)**3*c**2 >= 1
+assert 27*P**3*(c-D)**2 >= 1
+def I(h):
+    return D**h / prod(F(3*j+1,3) for j in range(1,h+1))
+one = sum(a*factorial(i)*I(i+1) for i,a in enumerate(k))
+two = sum(a*b*factorial(i)*factorial(j)*I(i+j+2)
+          for i,a in enumerate(k) for j,b in enumerate(k))
+assert 3*W*(m*m+2*m*one+two) < F(228845,10**6)
+assert F(228845,10**6)+F(1,100) < (1-t)*(1-delta)
+\end{verbatim}
+}
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{mian}
+A.~M.~Mian and S.~Chowla, On the \(B_2\)-sequences of Sidon,
+\emph{Proc.\ Nat.\ Acad.\ Sci.\ India Sect.\ A} \textbf{14}
+(1944), 3--4.
+\bibitem{oeis}
+OEIS Foundation, Sequence A005282, Mian--Chowla sequence.
+\url{https://oeis.org/A005282}.
+\bibitem{cheng}
+Y.~C.~Cheng, Greedy Sidon sets for linear forms,
+\emph{J.\ Number Theory} \textbf{266} (2025), 225--248.
+\href{https://doi.org/10.1016/j.jnt.2024.07.010}{doi:10.1016/j.jnt.2024.07.010}.
+\bibitem{jia}
+X.~D.~Jia, On the distribution of a \(B_2\)-sequence,
+\emph{Qufu Shifan Daxue Xuebao Ziran Kexue Ban} \textbf{14}
+(1988), 12--18. MR 89j:11023.
+\href{https://qfsf.cbpt.cnki.net/portal/journal/portal/client/paper/983ed88fd78ccdbc33c690df6ff1c7fe}
+{Publisher record and abstract}.
+\bibitem{jiareview}
+K.~Zhao, review of Jia's \emph{On the distribution of a \(B_2\)-sequence},
+zbMATH Open, Zbl 0657.10058.
+\url{https://zbmath.org/0657.10058}.
+\bibitem{stohr}
+A.~St\"ohr, Gel\"oste und ungel\"oste Fragen \"uber Basen der nat\"urlichen
+Zahlenreihe, II, \emph{J. Reine Angew. Math.} \textbf{194} (1955),
+111--140. \href{https://gdz.sub.uni-goettingen.de/id/PPN243919689_0194}
+{G\"ottingen digitization}.
+\bibitem{ep}
+T.~F.~Bloom, Erd\H{o}s Problem 340, \emph{Erd\H{o}s Problems}.
+\url{https://www.erdosproblems.com/340}.
+\bibitem{fc}
+Google DeepMind, \emph{Formal Conjectures}, the greedy Sidon
+sequence and Problem 340 at revision \texttt{9097e2f90e66}.
+\href{https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53}{Repository at the pinned revision}.
+\bibitem{ltsprefix}
+NoahPuckett-IO, Lean proof of the cubic-exponent variant of
+Erd\H{o}s Problem 340, \emph{Left To Solve}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/380}{PR \#380}.
+\end{thebibliography}
+}
+\end{document}
