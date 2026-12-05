@@ -1,6 +1,10 @@
-import ForwardWitness
-import Certificate
-import Mathlib.Topology.Order.LiminfLimsup
+module
+
+public import ForwardWitness
+public import Certificate
+public import Mathlib.Topology.Order.LiminfLimsup
+
+@[expose] public section
 
 /-! Private formalization of the one-based asymptotic statement in TUNED.md. -/
 

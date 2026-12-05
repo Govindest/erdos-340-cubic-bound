@@ -1,4 +1,8 @@
-import FormalConjectures.ErdosProblems.«340»
+module
+
+public import Erdos340Definitions
+
+@[expose] public section
 
 -- Prefix and insertion helpers were originally adapted from NoahPuckett-IO's Left to Solve PR #380.
 -- The proofs here were reconstructed from the pinned Formal Conjectures definitions.

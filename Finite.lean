@@ -1,5 +1,9 @@
-import ForwardWitness
-import Certificate
+module
+
+public import ForwardWitness
+public import Certificate
+
+@[expose] public section
 
 /-! Finite counts for overshooting triples and triples covering the upper tail. -/
 

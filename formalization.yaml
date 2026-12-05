@@ -1,0 +1,45 @@
+version: v0.4
+project:
+  name: A strict upper bound on the Mian–Chowla cubic coefficient
+  description: >-
+    For the positive one-based greedy Sidon sequence a_n, the upper limit
+    of 6 a_n/n^3 is strictly less than 1 minus 1/200000. The theorem concerns
+    the cubic coefficient and does not determine the growth exponent.
+  license: Apache-2.0
+  authors: [Govind Ramanan]
+  responsible_maintainers: [Govind Ramanan]
+classification:
+  arxiv: [math.NT, math.CO]
+sources:
+  - title: Lean-verified strict cubic coefficient bound for the Mian–Chowla sequence
+    type: other
+    id: https://github.com/Govindest/erdos-340-cubic-bound/tree/253c277cb7b1a39d5a8b5022c00a768c3bcdc3d1
+    relationship: formalizes
+  - title: Erdős Problem 340
+    type: web discussion
+    id: https://www.erdosproblems.com/340
+    relationship: background
+  - title: Formal Conjectures at the source revision
+    type: other
+    id: https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53
+    relationship: background
+  - title: Left to Solve PR 380
+    type: other
+    id: https://github.com/lefttosolve2/open-math-agents/pull/380
+    relationship: background
+    note: Earlier prefix and insertion helpers are credited in ForwardWitness.lean.
+status:
+  scope: The exact 5 ppm normalized limsup theorem.
+  sorry_count: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+    - method: agent
+      framework: MathLab
+  notes: Substantive AI contributions to mathematical proof development, Lean code and verification.
+alignment:
+  namespace: Erdos340Palomar
+  statements:
+    - lean: Erdos340Palomar.strict_coefficient_bound
+      module: Solution
+      status: proved

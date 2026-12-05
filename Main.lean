@@ -1,5 +1,9 @@
-import Bounds
-import Finite
+module
+
+public import Bounds
+public import Finite
+
+@[expose] public section
 
 /-! Kernel-checked strict cubic coefficient bound for the positive Mian–Chowla sequence. -/
 

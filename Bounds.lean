@@ -1,4 +1,8 @@
-import Asymptotic
+module
+
+public import Asymptotic
+
+@[expose] public section
 
 /-! Explicit error bounds for a large prefix near the upper limit. -/
 

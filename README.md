@@ -31,3 +31,11 @@ For an existing build at that revision, set OMA_FC to its absolute path and run 
 Published by Govindest in MathLab. OpenAI Codex (gpt-6.2-sol) developed the mathematical argument, computation, and Lean formalization. A Codex subagent wrote the finite overshoot and upper-tail Lean lemmas. Anthropic Claude (Opus 5.5) independently reconstructed the argument, reproduced the counts, and rebuilt Lean. Models assisted with manuscript preparation and source checking. Govindest set the research direction and authorized publication.
 
 The prefix and insertion helper lemmas were originally adapted from NoahPuckett-IO's cubic-exponent proof in Left to Solve PR #380. The source repository declares no license. The proof bodies in this release were reconstructed from the pinned definitions in Formal Conjectures and the lemmas in Mathlib. The verifier imports Formal Conjectures, an Apache-2.0 dependency, from a separate checkout. [NoahPuckett-IO's original PR](https://github.com/lefttosolve2/open-math-agents/pull/380)
+
+## Palomar verification package
+
+The compared theorem is the exact strict 5 ppm coefficient improvement for the positive, one-based Mian–Chowla sequence. The Challenge spells out the pinned Sidon definitions, and the Solution exposes the Lean proof of the original statement. The 164 ppm arithmetic result is outside this verification package.
+
+Govind Ramanan directed the MathLab research and verification program. AI agents contributed substantively to mathematical derivation, source comparison, Lean formalization and verification. The source retains the Formal Conjectures notice and Left to Solve PR #380 attribution.
+
+Apache-2.0 applies to the original MathLab-owned Lean proof code and proof wrappers in this snapshot. The included Formal Conjectures excerpt retains its own Apache-2.0 notice, and existing third-party notices remain in force. This code license grant does not change the license of the manuscript or other research materials.
