@@ -43,3 +43,9 @@ alignment:
     - lean: Erdos340Palomar.strict_coefficient_bound
       module: Solution
       status: proved
+review:
+  status: Verified locally by Lean.
+  notes: >-
+    The 5 ppm public theorem was rebuilt against its original Lean 4.33.1 lock.
+    The new wrappers and exact statement dependency closure were also checked
+    locally with Lean 4.36.0. No human peer review is claimed.
