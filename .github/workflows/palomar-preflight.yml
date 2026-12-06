@@ -1,7 +1,7 @@
 name: Palomar full Comparator preflight — Erdős 340
 on:
   push:
-    branches: [mathlab-palomar-coefficient]
+    branches: [mathlab-palomar-coefficient-editorial]
 permissions:
   contents: read
 jobs:
