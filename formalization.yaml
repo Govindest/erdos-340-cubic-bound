@@ -3,7 +3,7 @@ project:
   name: A strict upper bound on the Mian–Chowla cubic coefficient
   description: >-
     For the positive one-based greedy Sidon sequence a_n, the upper limit
-    of 6 a_n/n^3 is strictly less than 1 minus 1/200000. The theorem concerns
+    of 6 a_n/n^3 is strictly less than 1 minus 164/1000000. The theorem concerns
     the cubic coefficient and does not determine the growth exponent.
   license: Apache-2.0
   authors: [Govind Ramanan]
@@ -14,8 +14,8 @@ sources:
   - title: Strict upper bound on the normalized cubic coefficient
     type: paper
     id: https://github.com/Govindest/erdos-340-cubic-bound/blob/253c277cb7b1a39d5a8b5022c00a768c3bcdc3d1/manuscript.pdf
-    relationship: formalizes
-    note: The mathematical presentation of the exact 5 ppm theorem.
+    relationship: adapts
+    note: The exact 5 ppm antecedent. README.md in this snapshot states and describes the stronger theorem.
   - title: Erdős Problem 340
     type: web discussion
     id: https://www.erdosproblems.com/340
@@ -31,14 +31,14 @@ related_formalizations:
     relationship: adapts
     note: Earlier prefix and insertion helpers are credited in ForwardWitness.lean.
 status:
-  scope: The exact 5 ppm normalized limsup theorem.
+  scope: The exact unconditional 164 ppm normalized limsup theorem.
   sorry_count: 0
   axioms: [propext, Classical.choice, Quot.sound]
 automation:
   methods:
     - method: agent
       framework: MathLab
-  notes: Substantive AI contributions to mathematical proof development, Lean code and verification.
+  notes: Substantive MathLab AI-agent contributions to mathematical proof development, Lean code, finite certificate design and automated audit.
 alignment:
   namespace: Erdos340Palomar
   statements:
@@ -48,6 +48,7 @@ alignment:
 review:
   status: Verified locally by Lean.
   notes: >-
-    The 5 ppm public theorem was rebuilt against its original Lean 4.33.1 lock.
-    The new wrappers and exact statement dependency closure were also checked
-    locally with Lean 4.36.0. No human peer review is claimed.
+    Lean 4.36.0 verified an empty-directory pinned build, the exact count of
+    283,434,636 ordered triples, and the strict unconditional declaration.
+    A separate direct integer enumeration obtained the same count.
+    No human peer review is claimed.

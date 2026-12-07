@@ -110,15 +110,21 @@ private theorem highSlots_card (n : ℕ) (H : Finset ℕ) :
 set_option maxRecDepth 3000 in
 set_option maxHeartbeats 2000000 in
 /-- The tail covers decompose into prefix terms, diagonals, high-index slots, and certified slots. -/
-theorem upperTailCoverage (n C : ℕ) (H : Finset ℕ)
+theorem upperTailCoverageFor (n C : ℕ) (H : Finset ℕ) (bin : ℕ → ℕ)
+    (bins : Finset (ℕ × ℕ × ℕ)) (B : ℕ)
+    (hsymm : ∀ j k i, (j,k,i) ∈ bins → (k,j,i) ∈ bins)
+    (hB : ∀ j k i, (j,k,i) ∈ bins →
+      ((Finset.Icc 1 (n+1)).filter (fun r => bin r = j)).card ≤ B ∧
+      ((Finset.Icc 1 (n+1)).filter (fun r => bin r = k)).card ≤ B ∧
+      ((Finset.Icc 1 (n+1)).filter (fun r => bin r = i)).card ≤ B)
     (hcert : ∀ {i j k : ℕ}, i < j → j < k → k ≤ n → j ∉ H → k ∉ H →
       C < slotValue (i,j,k) → slotValue (i,j,k) ≤ g n →
-      (rankBin (n+1) (j+1), rankBin (n+1) (k+1), rankBin (n+1) (i+1)) ∈ tunedFeasibleBins) :
-    2*(g n-C) ≤ 2*(n+1)+2*(n+1)^2+H.card*(n+1)^2+2060104*((n+1)/300+1)^3 := by
+      (bin (j+1), bin (k+1), bin (i+1)) ∈ bins) :
+    2*(g n-C) ≤ 2*(n+1)+2*(n+1)^2+H.card*(n+1)^2+bins.card*B^3 := by
   let R := Finset.range (n+1)
   let diag := (R ×ˢ R).image (fun t : ℕ × ℕ => slotValue (t.1,t.2,t.2))
   let high := (highSlots n H).image slotValue
-  let sorted := (feasibleRankTriples (Finset.Icc 1 (n+1)) (rankBin (n+1))).filter
+  let sorted := (feasibleRankTriples (Finset.Icc 1 (n+1)) bin bins).filter
     (fun t => t.1 < t.2.1)
   let good := sorted.image (fun t : ℕ × ℕ × ℕ => slotValue (t.2.2-1,t.1-1,t.2.1-1))
   have hcover : Finset.Ioc C (g n) ⊆ ((A n ∪ diag) ∪ high) ∪ good := by
@@ -169,10 +175,25 @@ theorem upperTailCoverage (n C : ℕ) (H : Finset ℕ)
       2 * high.card ≤ 2 * (H.card * (n+1).choose 2) := Nat.mul_le_mul_left _ h₁
       _ = H.card * (2 * (n+1).choose 2) := by ac_rfl
       _ ≤ H.card * (n+1)^2 := Nat.mul_le_mul_left _ h₂
-  have hgood : 2 * good.card ≤ 2060104*((n+1)/300+1)^3 :=
+  have hgood : 2 * good.card ≤ bins.card*B^3 :=
     (Nat.mul_le_mul_left 2 Finset.card_image_le).trans
-      (sortedRankTriples_card_le _ _ _ (fun b _ => rankBin_fiber_bound (n+1) b))
+      (sortedRankTriples_card_le _ _ _ _ hsymm hB)
   omega
+
+set_option maxRecDepth 4096 in
+theorem upperTailCoverage (n C : ℕ) (H : Finset ℕ)
+    (hcert : ∀ {i j k : ℕ}, i < j → j < k → k ≤ n → j ∉ H → k ∉ H →
+      C < slotValue (i,j,k) → slotValue (i,j,k) ≤ g n →
+      (rankBin (n+1) (j+1), rankBin (n+1) (k+1), rankBin (n+1) (i+1)) ∈ tunedFeasibleBins) :
+    2*(g n-C) ≤ 2*(n+1)+2*(n+1)^2+H.card*(n+1)^2+2060104*((n+1)/300+1)^3 := by
+  rw [← tunedFeasibleBins_card]
+  apply upperTailCoverageFor n C H (rankBin (n+1)) tunedFeasibleBins
+  · intro j k i ht
+    rcases mem_tunedFeasibleBins.mp ht with ⟨hj,hk,hi,ht⟩
+    exact mem_tunedFeasibleBins.mpr ⟨hk,hj,hi,by simpa [Nat.add_comm] using ht⟩
+  · intro j k i _
+    exact ⟨rankBin_fiber_bound _ _,rankBin_fiber_bound _ _,rankBin_fiber_bound _ _⟩
+  · exact @hcert
 
 #print axioms overshootPairs
 #print axioms upperTailCoverage

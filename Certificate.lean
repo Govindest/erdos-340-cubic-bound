@@ -185,7 +185,7 @@ def tunedFeasibleBins : Finset (Nat × Nat × Nat) :=
   (Finset.range 300 ×ˢ (Finset.range 300 ×ˢ Finset.range 300)).filter
     (fun t => 41039676 + t.2.2 ^ 3 ≤ tunedUpper t.1 + tunedUpper t.2.1)
 
-private theorem mem_tunedFeasibleBins {j k i : Nat} :
+theorem mem_tunedFeasibleBins {j k i : Nat} :
     (j,k,i) ∈ tunedFeasibleBins ↔ j < 300 ∧ k < 300 ∧ i < 300 ∧
       41039676 + i ^ 3 ≤ tunedUpper j + tunedUpper k := by
   simp [tunedFeasibleBins, and_assoc]
@@ -234,26 +234,30 @@ theorem tunedFeasibleBins_card : tunedFeasibleBins.card = 2060104 := by
 #print axioms tunedFeasibleBins_card
 
 
-def feasibleRankTriples {α : Type*} [DecidableEq α] (s : Finset α) (bin : α → Nat) :
+def feasibleRankTriples {α : Type*} [DecidableEq α] (s : Finset α) (bin : α → Nat) (bins : Finset (ℕ × ℕ × ℕ)) :
     Finset (α × α × α) :=
-  (s ×ˢ (s ×ˢ s)).filter (fun t => (bin t.1, bin t.2.1, bin t.2.2) ∈ tunedFeasibleBins)
+  (s ×ˢ (s ×ˢ s)).filter (fun t => (bin t.1, bin t.2.1, bin t.2.2) ∈ bins)
 
 set_option maxRecDepth 3000 in
 set_option maxHeartbeats 2000000 in
 /-- Each feasible bin assignment accounts for at most B cubed ordered rank triples. -/
 theorem feasibleRankTriples_card_le {α : Type*} [DecidableEq α] (s : Finset α) (bin : α → Nat)
-    (B : Nat) (hB : ∀ i < 300, (s.filter (fun x => bin x = i)).card ≤ B) :
-    (feasibleRankTriples s bin).card ≤ 2060104 * B ^ 3 := by
+    (bins : Finset (ℕ × ℕ × ℕ)) (B : Nat)
+    (hB : ∀ j k i, (j,k,i) ∈ bins →
+      (s.filter (fun x => bin x = j)).card ≤ B ∧
+      (s.filter (fun x => bin x = k)).card ≤ B ∧
+      (s.filter (fun x => bin x = i)).card ≤ B) :
+    (feasibleRankTriples s bin bins).card ≤ bins.card * B ^ 3 := by
   let labels (t : α × α × α) := (bin t.1, bin t.2.1, bin t.2.2)
-  have hmaps : (feasibleRankTriples s bin : Set (α × α × α)).MapsTo labels tunedFeasibleBins :=
+  have hmaps : (feasibleRankTriples s bin bins : Set (α × α × α)).MapsTo labels bins :=
     fun _ h => (Finset.mem_filter.mp h).2
   rw [Finset.card_eq_sum_card_fiberwise hmaps]
   calc
-    _ ≤ ∑ _ ∈ tunedFeasibleBins, B ^ 3 := by
+    _ ≤ ∑ _ ∈ bins, B ^ 3 := by
       apply Finset.sum_le_sum
       rintro ⟨j,k,i⟩ ht
-      obtain ⟨hj,hk,hi,_⟩ := mem_tunedFeasibleBins.mp ht
-      have hfiber : (feasibleRankTriples s bin).filter (fun t => labels t = (j,k,i)) ⊆
+      obtain ⟨hj,hk,hi⟩ := hB j k i ht
+      have hfiber : (feasibleRankTriples s bin bins).filter (fun t => labels t = (j,k,i)) ⊆
           (s.filter (fun x => bin x = j)) ×ˢ
             ((s.filter (fun x => bin x = k)) ×ˢ (s.filter (fun x => bin x = i))) := by
         rintro ⟨a,b,c⟩ hc
@@ -263,34 +267,36 @@ theorem feasibleRankTriples_card_le {α : Type*} [DecidableEq α] (s : Finset α
         exact ⟨⟨ha,ea⟩,⟨hb,eb⟩,⟨hc,ec⟩⟩
       exact (Finset.card_le_card hfiber).trans (by
         simp only [Finset.card_product, pow_succ, pow_zero, one_mul, Nat.mul_assoc]
-        exact Nat.mul_le_mul (hB j hj) (Nat.mul_le_mul (hB k hk) (hB i hi)))
-    _ = 2060104 * B ^ 3 := by simp [tunedFeasibleBins_card, Nat.mul_comm]
+        exact Nat.mul_le_mul hj (Nat.mul_le_mul hk hi))
+    _ = bins.card * B ^ 3 := by simp [Nat.mul_comm]
 
 #print axioms feasibleRankTriples_card_le
 
 
 /-- Swapping the two strictly ordered positive indices doubles their count. -/
 theorem sortedRankTriples_card_le (s : Finset Nat) (bin : Nat → Nat)
-    (B : Nat) (hB : ∀ i < 300, (s.filter (fun x => bin x = i)).card ≤ B) :
-    2 * ((feasibleRankTriples s bin).filter (fun t => t.1 < t.2.1)).card ≤
-      2060104 * B ^ 3 := by
-  let ordered := (feasibleRankTriples s bin).filter (fun t => t.1 < t.2.1)
+    (bins : Finset (ℕ × ℕ × ℕ)) (B : Nat)
+    (hsymm : ∀ j k i, (j,k,i) ∈ bins → (k,j,i) ∈ bins)
+    (hB : ∀ j k i, (j,k,i) ∈ bins →
+      (s.filter (fun x => bin x = j)).card ≤ B ∧
+      (s.filter (fun x => bin x = k)).card ≤ B ∧
+      (s.filter (fun x => bin x = i)).card ≤ B) :
+    2 * ((feasibleRankTriples s bin bins).filter (fun t => t.1 < t.2.1)).card ≤
+      bins.card * B ^ 3 := by
+  let ordered := (feasibleRankTriples s bin bins).filter (fun t => t.1 < t.2.1)
   let swap : (Nat × Nat × Nat) ↪ (Nat × Nat × Nat) :=
     ⟨fun t => (t.2.1,t.1,t.2.2), fun a b h => by
       have h₁ := congrArg Prod.fst h
       have h₂ := congrArg (fun t : Nat × Nat × Nat => t.2.1) h
       have h₃ := congrArg (fun t : Nat × Nat × Nat => t.2.2) h
       exact Prod.ext h₂ (Prod.ext h₁ h₃)⟩
-  have hsub : ordered.map swap ⊆ feasibleRankTriples s bin := by
+  have hsub : ordered.map swap ⊆ feasibleRankTriples s bin bins := by
     intro t ht
     obtain ⟨⟨a,b,c⟩, habc, rfl⟩ := Finset.mem_map.mp ht
-    have ht' : (a,b,c) ∈ feasibleRankTriples s bin := (Finset.mem_filter.mp habc).1
-    simp only [feasibleRankTriples, Finset.mem_filter, Finset.mem_product,
-      mem_tunedFeasibleBins, swap] at ht' ⊢
-    obtain ⟨⟨ha,hb,hc⟩,hba,hbb,hbc,hineq⟩ := ht'
-    refine ⟨⟨hb,ha,hc⟩,hbb,hba,hbc,?_⟩
-    change 41039676 + bin c ^ 3 ≤ tunedUpper (bin b) + tunedUpper (bin a)
-    omega
+    have ht' : (a,b,c) ∈ feasibleRankTriples s bin bins := (Finset.mem_filter.mp habc).1
+    simp only [feasibleRankTriples, Finset.mem_filter, Finset.mem_product, swap] at ht' ⊢
+    obtain ⟨⟨ha,hb,hc⟩,hbin⟩ := ht'
+    exact ⟨⟨hb,ha,hc⟩,hsymm _ _ _ hbin⟩
   have hdis : Disjoint ordered (ordered.map swap) := by
     rw [Finset.disjoint_left]
     intro _ ht hswap
@@ -300,11 +306,26 @@ theorem sortedRankTriples_card_le (s : Finset Nat) (bin : Nat → Nat)
     omega
   have h := Finset.card_le_card
     (Finset.union_subset (Finset.filter_subset _ _) hsub :
-      ordered ∪ ordered.map swap ⊆ feasibleRankTriples s bin)
+      ordered ∪ ordered.map swap ⊆ feasibleRankTriples s bin bins)
   rw [Finset.card_union_of_disjoint hdis, Finset.card_map, ← two_mul] at h
-  exact h.trans (feasibleRankTriples_card_le s bin B hB)
+  exact h.trans (feasibleRankTriples_card_le s bin bins B hB)
 
 #print axioms sortedRankTriples_card_le
+
+
+set_option maxRecDepth 4096 in
+theorem tunedSortedRankTriples_card_le (s : Finset Nat) (bin : Nat → Nat)
+    (B : Nat) (hB : ∀ i < 300, (s.filter (fun x => bin x = i)).card ≤ B) :
+    2 * ((feasibleRankTriples s bin tunedFeasibleBins).filter (fun t => t.1 < t.2.1)).card ≤
+      2060104 * B ^ 3 := by
+  rw [← tunedFeasibleBins_card]
+  apply sortedRankTriples_card_le s bin tunedFeasibleBins B
+  · intro j k i ht
+    rcases mem_tunedFeasibleBins.mp ht with ⟨hj,hk,hi,ht⟩
+    exact mem_tunedFeasibleBins.mpr ⟨hk,hj,hi,by simpa [Nat.add_comm] using ht⟩
+  · intro j k i ht
+    rcases mem_tunedFeasibleBins.mp ht with ⟨hj,hk,hi,_⟩
+    exact ⟨hB j hj,hB k hk,hB i hi⟩
 
 
 /-- A rank at the right endpoint belongs to the bin on its left. -/

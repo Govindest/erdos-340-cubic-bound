@@ -139,5 +139,5 @@ end Finset
 namespace Erdos340Palomar
 theorem strict_coefficient_bound :
     Filter.limsup (fun n : ℕ => 6 * (Finset.greedySidon (n-1) : ℝ) / (n : ℝ)^3)
-      Filter.atTop < 1 - (1 : ℝ)/200000 := by sorry
+      Filter.atTop < 1 - (164 : ℝ)/1000000 := by sorry
 end Erdos340Palomar

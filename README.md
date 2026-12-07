@@ -1,25 +1,19 @@
-# A cubic coefficient bound for the Mian–Chowla sequence
+# A 164 ppm improvement for the Mian–Chowla cubic coefficient
 
-Let \(a_n\) be the one-based positive greedy Sidon sequence, starting at 1. The Lean proof establishes
+Let a₁ = 1 and let aₙ₊₁ be the least integer greater than aₙ for which the enlarged set is Sidon, allowing repeated summands in the Sidon condition. We prove
+`limsup (6 aₙ/n³) < 1 − 164/1,000,000 = 0.999836`.
+This is a normalized cubic coefficient result related to [Erdős Problem 340](https://www.erdosproblems.com/340). The growth exponent remains open. [The existing 5 ppm result](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000072&version=1) has its own preserved proof.
 
-$$
-\limsup_{n\to\infty}\frac{6a_n}{n^3}<1-\frac{1}{200000}.
-$$
+## Proof and verification
 
-To our knowledge, this improves Jia's published \(1/6\) cubic upper coefficient for \(a_n\). Jia's publisher abstract and the zbMATH review give \(a_n\le n^3/6+O(n^2)\). The relevant passage in Stöhr derives \(a_n\le(n-1)^3+1\). Novelty is provisional pending examination of Jia's full text and the surrounding material in Stöhr. This is an unrefereed research manuscript with a Lean-verified proof. The growth exponent asked for in Erdős Problem 340 remains open. [Jia publisher abstract](https://qfsf.cbpt.cnki.net/portal/journal/portal/client/paper/983ed88fd78ccdbc33c690df6ff1c7fe) · [zbMATH review 0657.10058](https://zbmath.org/0657.10058) · [Stöhr, original scan, p. 134](https://gdz.sub.uni-goettingen.de/fulltext/PPN243919689_0194/00000138) · [Erdős Problem 340](https://www.erdosproblems.com/340)
+The Lean proof takes arbitrarily large near-limsup prefixes, bounds rank-dependent normalized heights using the Sidon witness inequalities and an overshoot count, and maps possible tail witnesses into ordered bin triples. The 1,500-bin inequalities are rational, with all rounding in integers. Eight proof shards establish the exact admissible count of 283,434,636. The finite count and the large-prefix estimate combine by a strict numerical margin to give the unconditional limsup bound.
 
-The [mathematical manuscript](https://github.com/Govindest/erdos-340-cubic-bound/blob/253c277cb7b1a39d5a8b5022c00a768c3bcdc3d1/manuscript.pdf) and its original research artifacts are cited externally. This snapshot contains the standalone Lean formalization, the root Comparator configuration, and the files needed to build the proof with pinned dependencies.
+Run `lake exe cache get` and `lake build` with the pinned Lean 4.36.0 toolchain and the committed Mathlib manifest. The only axioms in the solution dependency closure are `propext`, `Classical.choice` and `Quot.sound`. Run `lake comparator --config comparator.json` in a supported Linux sandbox to compare the theorem and replay the selected solution. The challenge contains the usual statement placeholder. The solution imports its proved counterpart and the complete certificate.
+
+A separate direct counter uses signed 128-bit integers. Build and run it with `c++ -std=c++17 -O2 check_count_direct.cpp -o check_count_direct && ./check_count_direct`.
 
 ## Attribution and disclosure
 
-Published by Govindest in MathLab. OpenAI Codex (gpt-6.2-sol) developed the mathematical argument, computation, and Lean formalization. A Codex subagent wrote the finite overshoot and upper-tail Lean lemmas. Anthropic Claude (Opus 5.5) independently reconstructed the argument, reproduced the counts, and rebuilt Lean. Models assisted with manuscript preparation and source checking. Govindest set the research direction and authorized publication.
+The proof extends the earlier MathLab formalization. The greedy Sidon definitions retain the notice of the Formal Conjectures authors. The witness argument credits the antecedent by NoahPuckett-IO in Left to Solve PR #380. MathLab AI agents made substantive contributions to the mathematics, proof and certificate development, Lean implementation and audit. Independent automated replays and a direct count were performed. No human peer review is claimed.
 
-The prefix and insertion helper lemmas were originally adapted from NoahPuckett-IO's cubic-exponent proof in Left to Solve PR #380. The source repository declares no license. The proof bodies in this release were reconstructed from the pinned definitions in Formal Conjectures and the lemmas in Mathlib. The source retains the notices for the included Apache-2.0 Formal Conjectures excerpt. [NoahPuckett-IO's original PR](https://github.com/lefttosolve2/open-math-agents/pull/380)
-
-## Palomar verification package
-
-The compared theorem is the exact strict 5 ppm coefficient improvement for the positive, one-based Mian–Chowla sequence. The Challenge spells out the pinned Sidon definitions, and the Solution exposes the Lean proof of the original statement. The 164 ppm arithmetic result is outside this verification package.
-
-Govind Ramanan directed the MathLab research and verification program. AI agents contributed substantively to mathematical derivation, source comparison, Lean formalization and verification. The source retains the Formal Conjectures notice and Left to Solve PR #380 attribution.
-
-The Lean package in this snapshot is distributed under Apache-2.0. The included Formal Conjectures excerpt retains its original Apache-2.0 notice. The linked manuscript and auxiliary research artifacts are outside this snapshot and remain under their existing terms.
+The software is licensed under Apache-2.0, with applicable upstream notices preserved.
