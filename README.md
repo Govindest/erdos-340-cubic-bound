@@ -1,5 +1,18 @@
 # A cubic coefficient bound for the Mian–Chowla sequence
 
+## Registered versions
+
+Palomar version 2 records the stronger unconditional theorem
+\(\limsup_{n\to\infty}6a_n/n^3 < 1-164/10^6\).
+Its Lean proof and 283,434,636-triple enumeration are in the pinned version 2 snapshot.
+This branch documents the original 5 ppm result, which remains separately citable.
+Both are coefficient bounds. The growth exponent asked for in Erdős Problem 340 stays open.
+[Version 2 registry record](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000072&version=2)
+· [Version 2 proof snapshot](https://github.com/Govindest/erdos-340-cubic-bound/tree/637f99e762dcd67544680cb51bbc725eb155a709)
+· [Version 1 registry record](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000072&version=1)
+
+## Original 5 ppm proof
+
 Let \(a_n\) be the one-based positive greedy Sidon sequence, starting at 1. The Lean proof establishes
 
 $$
